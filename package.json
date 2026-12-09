@@ -1,0 +1,41 @@
+{
+  "name": "fauxui",
+  "version": "0.1.0",
+  "description": "Record simplified, scripted copies of your app's UI as looping videos and screenshots — frame by frame, deterministic.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": "github:greatbot/fauxui",
+  "bin": {
+    "fauxui": "bin/fauxui.mjs"
+  },
+  "exports": {
+    "./engine": "./core/engine.js",
+    "./record": "./cli/record.mjs",
+    "./config": "./cli/config.mjs",
+    "./serve": "./cli/serve.mjs"
+  },
+  "files": [
+    "bin",
+    "cli",
+    "core"
+  ],
+  "scripts": {
+    "example": "cd examples/tasks && node ../../bin/fauxui.mjs record add-task",
+    "example:serve": "cd examples/tasks && node ../../bin/fauxui.mjs serve"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "keywords": [
+    "screenshots",
+    "video",
+    "ui",
+    "mockup",
+    "playwright",
+    "marketing",
+    "documentation"
+  ]
+}
