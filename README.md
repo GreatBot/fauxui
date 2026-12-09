@@ -84,6 +84,7 @@ export default {
 export default {
   duration: 10,
   size: { w: 800, h: 500 },
+  dpr: 2,                                  // optional: overrides the config for this scene
   poster: 6.8,
   shots: [{ name: 'menu', t: 4.6, mark: ['.menu', '.chip'] }],
   html: `<div class="app">…</div>`,

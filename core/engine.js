@@ -6,6 +6,7 @@
  *   export default {
  *     duration: 8,                         // seconds
  *     size: { w: 800, h: 500 },            // CSS pixels (optional, default 800×500)
+ *     dpr: 2.35,                           // capture density for this scene (optional, default from config)
  *     html: '<div class="app">…</div>',    // initial markup
  *     setup(root, kit) {},                 // grab elements, build helpers (cursor, tokens…)
  *     render(t, dt, kit) {},               // put the frame into its state at time t
@@ -202,6 +203,7 @@ export async function boot({ scenes = './scenes/', root = document.getElementByI
   window.__fx = {
     duration: scene.duration,
     size,
+    dpr: scene.dpr,
     fps,
     clip: scene.clip !== false,
     poster: scene.poster ?? Math.max(0, scene.duration - 1),

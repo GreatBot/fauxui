@@ -24,19 +24,28 @@ export async function record(cfg, scene, opts = {}) {
   let browser;
   try {
     browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor: cfg.dpr });
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
     const stage = cfg.stage.replaceAll('\\', '/');
-    await page.goto(`http://127.0.0.1:${port}/${stage}?scene=${encodeURIComponent(sceneName)}${query ? '&' + query : ''}`);
-    await page.waitForFunction(() => window.__fx?.ready === true, null, { timeout: 15000 }).catch(() => {
-      throw new Error(`fauxui: scene "${sceneName}" did not start${errors.length ? ': ' + errors.join('; ') : ''}`);
-    });
+    const url = `http://127.0.0.1:${port}/${stage}?scene=${encodeURIComponent(sceneName)}${query ? '&' + query : ''}`;
+    const open = async (viewport, dpr) => {
+      const p = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+      p.on('pageerror', (e) => errors.push(e.message));
+      await p.goto(url);
+      await p.waitForFunction(() => window.__fx?.ready === true, null, { timeout: 15000 }).catch(() => {
+        throw new Error(`fauxui: scene "${sceneName}" did not start${errors.length ? ': ' + errors.join('; ') : ''}`);
+      });
+      return p;
+    };
+    let page = await open({ width: 800, height: 500 }, cfg.dpr);
     const info = await page.evaluate(() => {
-      const { duration, size, clip, poster, shots } = window.__fx;
-      return { duration, size, clip, poster, shots };
+      const { duration, size, dpr, clip, poster, shots } = window.__fx;
+      return { duration, size, dpr, clip, poster, shots };
     });
-    await page.setViewportSize({ width: info.size.w, height: info.size.h });
+    if (info.dpr && info.dpr !== cfg.dpr) {
+      // The scene asks for its own capture density: reopen the page with it.
+      await page.close();
+      page = await open({ width: info.size.w, height: info.size.h }, info.dpr);
+    } else await page.setViewportSize({ width: info.size.w, height: info.size.h });
     const seek = (t) => page.evaluate((t) => window.__fx.seek(t), t);
 
     // Stills
