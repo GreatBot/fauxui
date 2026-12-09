@@ -182,12 +182,13 @@ async function main() {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;pointer-events:none;visibility:hidden';
   dev.slot.append(probe);
+  let view = 1; // preview only: the canvas shrunk to fit the window
   const toCanvas = (x0, y0, x1, y1) => {
     [x0, y0, x1, y1] = [x0 * ui, y0 * ui, x1 * ui, y1 * ui];
     Object.assign(probe.style, { left: `${x0}px`, top: `${y0}px`, width: `${Math.max(1, x1 - x0)}px`, height: `${Math.max(1, y1 - y0)}px` });
     const r = probe.getBoundingClientRect();
     const c = canvas.getBoundingClientRect();
-    return { x0: r.left - c.left, y0: r.top - c.top, x1: r.right - c.left, y1: r.bottom - c.top };
+    return { x0: (r.left - c.left) / view, y0: (r.top - c.top) / view, x1: (r.right - c.left) / view, y1: (r.bottom - c.top) / view };
   };
 
   // Auto-zoom: clicks closer than `gap` share one zoom; the camera pans between them.
@@ -273,6 +274,13 @@ async function main() {
     seek,
     measure,
   };
+  if (v.t !== undefined || v.play !== undefined) {
+    view = Math.min(1, innerWidth / size.w, innerHeight / size.h);
+    canvas.style.transformOrigin = '0 0';
+    canvas.style.transform = `scale(${view})`;
+    for (const e of [document.documentElement, document.body]) Object.assign(e.style, { width: '', height: '' });
+    document.documentElement.style.background = dark ? '#101318' : '#dde2ea';
+  }
   seek(0);
   if (v.t !== undefined) seek(Number(v.t));
   else if (v.play !== undefined) {

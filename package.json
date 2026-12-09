@@ -1,6 +1,6 @@
 {
   "name": "fauxui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Record simplified, scripted copies of your app's UI as looping videos and screenshots — frame by frame, deterministic.",
   "type": "module",
   "license": "Apache-2.0",
@@ -17,7 +17,8 @@
   "files": [
     "bin",
     "cli",
-    "core"
+    "core",
+    "skills"
   ],
   "scripts": {
     "example": "cd examples/tasks && node ../../bin/fauxui.mjs record add-task",
